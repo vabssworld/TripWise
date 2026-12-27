@@ -2,7 +2,7 @@
 
 A travel planning dashboard built with plain HTML5, CSS3 and vanilla JavaScript (ES6+). It has no frameworks, libraries or build step.
 
-**Live demo:** _add your deployment link here_
+**Live demo:** https://vabssworld.github.io/TripWise/
 
 ## Problem statement
 
