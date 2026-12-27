@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripWise — Smart Travel Planner</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="#" data-view="dashboard"><span class="logo-mark">✈</span><span class="logo-text">TripWise</span></a>
+  <div class="search">
+    <input id="search-input" type="search" placeholder="Search destinations (Paris, Tokyo, Lisbon…)" autocomplete="off" aria-label="Search destinations">
+    <ul id="search-results" class="dropdown" hidden></ul>
+  </div>
+  <span id="city-badge" class="badge blue">📍 Paris, France</span>
+  <button id="refresh-btn" class="btn">↻ <span class="btn-label">Refresh</span></button>
+  <button id="theme-toggle" class="btn" aria-label="Toggle theme">🌓</button>
+  <div id="global-loader" class="loader" role="progressbar" aria-label="Loading" hidden></div>
+</header>
+
+<nav class="sidebar" aria-label="Main">
+  <button class="nav-item active" data-view="dashboard"><span>▦</span>Dashboard</button>
+  <button class="nav-item" data-view="saved"><span>🔖</span>Saved Trips</button>
+  <button class="nav-item" data-view="compare"><span>⇄</span>Compare<span class="wide"> Destinations</span></button>
+  <button class="nav-item" data-view="itinerary"><span>📅</span>Itinerary</button>
+  <button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
+  <div id="active-trip" class="active-trip card"><small>Active trip</small><strong>Spring in Paris</strong><small>Mar 28 – Apr 4</small></div>
+</nav>
+
+<main>
+  <section id="view-dashboard" class="view">
+    <div class="grid hero-grid">
+      <article id="city-card" class="card">
+        <h1>Paris, France</h1>
+        <p class="muted">Île-de-France</p>
+        <dl class="stats">
+          <div><dt>Local time</dt><dd id="local-time">14:41</dd></div>
+          <div><dt>Timezone</dt><dd>CET (UTC+1)</dd></div>
+          <div><dt>Coordinates</dt><dd>48.86° N, 2.35° E</dd></div>
+          <div><dt>Population</dt><dd>2,161,000</dd></div>
+        </dl>
+      </article>
+      <article id="weather-card" class="card">
+        <div class="row"><h2>Current weather</h2><span class="temp">⛅ 18°C</span></div>
+        <dl class="stats">
+          <div><dt>Wind</dt><dd>14 km/h</dd></div>
+          <div><dt>Humidity</dt><dd>58%</dd></div>
+          <div><dt>Rain</dt><dd>15%</dd></div>
+        </dl>
+      </article>
+    </div>
+    <h2>7-day forecast</h2>
+    <div id="forecast" class="forecast">
+      <div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div>
+    </div>
+    <div id="forecast-error" class="state error" hidden>
+      <p>The forecast didn't load. Check your connection and try again.</p>
+      <button class="btn" data-action="retry">Try again</button>
+    </div>
+    <div class="grid split">
+      <article class="card">
+        <h2>Currency converter</h2>
+        <form id="currency-form" class="form">
+          <label>Amount<input id="amount" type="number" min="0" value="25000" required></label>
+          <div class="pair">
+            <label>From<select id="from-currency"><option>INR</option><option>EUR</option><option>USD</option><option>GBP</option><option>JPY</option></select></label>
+            <label>To<select id="to-currency"><option>EUR</option><option>INR</option><option>USD</option><option>GBP</option><option>JPY</option></select></label>
+          </div>
+          <button class="btn primary">Convert</button>
+        </form>
+        <output id="convert-result" class="result">Enter an amount and select Convert.</output>
+      </article>
+      <article class="card">
+        <div class="row"><h2>Budget and upcoming</h2><span id="budget-status" class="badge teal">On track</span></div>
+        <div id="budget-summary" class="tiles">
+          <div>Total<strong>€2,400</strong></div><div>Spent<strong>€1,488</strong></div><div>Remaining<strong>€912</strong></div>
+        </div>
+        <progress id="budget-bar" max="100" value="62" aria-label="Budget used"></progress>
+        <ul id="upcoming-list" class="list">
+          <li><b>15:30</b> Musée d'Orsay <span class="badge teal">Confirmed</span></li>
+          <li><b>20:30</b> Dinner at Le Comptoir <span class="badge amber">Waitlist</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="view-saved" class="view" hidden>
+    <div class="row"><h1>Saved trips</h1><button class="btn primary" data-modal="trip-modal">+ Save trip</button></div>
+    <div id="trip-list" class="grid cards"></div>
+    <div id="trips-empty" class="state">No saved trips yet. Select “Save trip” to add your first one.</div>
+  </section>
+
+  <section id="view-compare" class="view" hidden>
+    <h1>Compare destinations</h1>
+    <form id="compare-form" class="card compare-form">
+      <label>Destination A<input id="city-a" value="Paris" required></label>
+      <label>Destination B<input id="city-b" value="London" required></label>
+      <button class="btn primary">Compare</button>
+    </form>
+    <div id="compare-results" class="grid split"></div>
+    <div id="compare-empty" class="state">Enter two cities and select Compare.</div>
+    <div id="compare-error" class="state error" hidden>We couldn't compare those cities. Check the spelling and try again.</div>
+  </section>
+
+  <section id="view-itinerary" class="view" hidden>
+    <div class="row"><h1>Itinerary</h1><button class="btn primary" data-modal="activity-modal">+ Add activity</button></div>
+    <div id="day-tabs" class="tabs"></div>
+    <label class="narrow">Category<select id="category-filter"><option value="all">All categories</option><option>Sightseeing</option><option>Food</option><option>Transport</option><option>Stay</option><option>Other</option></select></label>
+    <ul id="activity-list" class="list"></ul>
+    <div id="activities-empty" class="state">Nothing planned yet. Select “Add activity” to start your day.</div>
+  </section>
+
+  <section id="view-settings" class="view" hidden>
+    <h1>Settings</h1>
+    <form id="settings-form" class="card form narrow">
+      <label>Home currency<select id="home-currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+      <label>Temperature unit<select id="temp-unit"><option value="celsius">Celsius</option><option value="fahrenheit">Fahrenheit</option></select></label>
+      <button class="btn primary">Save settings</button>
+      <button type="button" class="btn danger" data-action="clear-data">Delete all saved data</button>
+    </form>
+  </section>
+</main>
+
+<div id="activity-modal" class="modal" hidden>
+  <form id="activity-form" class="card form" role="dialog" aria-modal="true" aria-labelledby="activity-title">
+    <h2 id="activity-title">Add activity</h2>
+    <input type="hidden" name="id">
+    <label>Activity<input name="title" required></label>
+    <div class="pair"><label>Date<input name="date" type="date" required></label><label>Location<input name="location" required></label></div>
+    <div class="pair"><label>Start<input name="start" type="time" required></label><label>End<input name="end" type="time" required></label></div>
+    <div class="pair"><label>Cost<input name="cost" type="number" min="0" value="0"></label><label>Status<select name="status"><option>Confirmed</option><option>Booked</option><option>Waitlist</option></select></label></div>
+    <label>Category<select name="category"><option>Sightseeing</option><option>Food</option><option>Transport</option><option>Stay</option><option>Other</option></select></label>
+    <label>Notes<textarea name="notes" rows="2"></textarea></label>
+    <div class="actions"><button type="button" class="btn" data-action="close-modal">Cancel</button><button class="btn primary">Save activity</button></div>
+  </form>
+</div>
+
+<div id="trip-modal" class="modal" hidden>
+  <form id="trip-form" class="card form" role="dialog" aria-modal="true" aria-labelledby="trip-title">
+    <h2 id="trip-title">Save trip</h2>
+    <input type="hidden" name="id">
+    <label>Trip name<input name="name" required></label>
+    <label>Destination<input name="city" required></label>
+    <div class="pair"><label>Start<input name="start" type="date" required></label><label>End<input name="end" type="date" required></label></div>
+    <label>Budget<input name="budget" type="number" min="0" required></label>
+    <div class="actions"><button type="button" class="btn" data-action="close-modal">Cancel</button><button class="btn primary">Save trip</button></div>
+  </form>
+</div>
+
+<div id="toast-container" class="toasts" aria-live="polite"></div>
+
+<script src="js/state.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
