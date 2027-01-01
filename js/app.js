@@ -58,10 +58,17 @@ function setSelectValue(select, value) {
   select.value = value;
 }
 
+// The converter needs two different currencies, so fall back if they would match
+function setTargetCurrency(currency) {
+  const from = $('#from-currency').value;
+  const fallback = from === 'USD' ? 'INR' : 'USD';
+  setSelectValue($('#to-currency'), currency && currency !== from ? currency : fallback);
+}
+
 function selectDestination(place) {
   updateState({ selectedDestination: place, currencyData: null });
   setError('currency', null);
-  setSelectValue($('#to-currency'), place.currency);
+  setTargetCurrency(place.currency);
   persist();
   renderDestination(); renderConversion();
   loadWeather();
@@ -303,7 +310,7 @@ function init() {
   setSelectValue($('#home-currency'), state.settings.homeCurrency);
   setSelectValue($('#temp-unit'), state.settings.tempUnit);
   setSelectValue($('#from-currency'), state.settings.homeCurrency);
-  setSelectValue($('#to-currency'), state.selectedDestination.currency);
+  setTargetCurrency(state.selectedDestination.currency);
   bindEvents();
   renderTheme(); renderDestination(); renderTripData(); renderConversion();
   tick();

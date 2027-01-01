@@ -4,8 +4,8 @@
 const state = {
   currentView: 'dashboard',
   selectedDestination: {
-    id: 2988507, name: 'Paris', region: 'Île-de-France', country: 'France', countryCode: 'FR',
-    latitude: 48.8534, longitude: 2.3488, timezone: 'Europe/Paris', population: 2138551, currency: 'EUR'
+    id: 1259229, name: 'Pune', region: 'Maharashtra', country: 'India', countryCode: 'IN',
+    latitude: 18.5196, longitude: 73.8553, timezone: 'Asia/Kolkata', population: 3124458, currency: 'INR'
   },
   weatherData: null,
   currencyData: null,
